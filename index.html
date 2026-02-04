@@ -5,6 +5,12 @@
   <title>Job Application Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <!-- Google Search Console Verification -->
+  <meta name="google-site-verification" content="PASTE_YOUR_VERIFICATION_CODE_HERE" />
+
+  <!-- SEO -->
+  <meta name="description" content="A simple job application tracker to manage applications, interviews, rejections, and offers.">
+
   <!-- Bootstrap CSS -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
@@ -23,6 +29,7 @@
     }
   </style>
 </head>
+
 <body>
 
 <!-- Navbar -->
@@ -112,12 +119,7 @@
     const date = document.getElementById("date").value;
     const status = document.getElementById("status").value;
 
-    const job = {
-      company,
-      role,
-      date,
-      status
-    };
+    const job = { company, role, date, status };
 
     jobs.push(job);
     localStorage.setItem("jobs", JSON.stringify(jobs));
@@ -136,7 +138,7 @@
       if (job.status === "Rejected") badgeClass = "danger";
       if (job.status === "Offer") badgeClass = "success";
 
-      const row = `
+      jobTableBody.innerHTML += `
         <tr>
           <td>${job.company}</td>
           <td>${job.role}</td>
@@ -153,7 +155,6 @@
           </td>
         </tr>
       `;
-      jobTableBody.innerHTML += row;
     });
   }
 
@@ -165,7 +166,6 @@
     }
   }
 
-  // Load jobs on page load
   displayJobs();
 </script>
 
