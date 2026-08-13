@@ -1,172 +1,371 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Job Application Tracker</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<title>Job Application Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Google Search Console Verification -->
-  <meta name="google-site-verification" content="PASTE_YOUR_VERIFICATION_CODE_HERE" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-  <!-- SEO -->
-  <meta name="description" content="A simple job application tracker to manage applications, interviews, rejections, and offers.">
+<style>
+body{
+background:#f4f6f9;
+}
 
-  <!-- Bootstrap CSS -->
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  >
+.card{
+margin-top:20px;
+border-radius:12px;
+box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
 
-  <style>
-    body {
-      background-color: #f4f6f9;
-    }
-    .card {
-      margin-top: 20px;
-    }
-    .badge {
-      font-size: 90%;
-    }
-  </style>
+canvas{
+max-width:300px;
+width:100%;
+height:auto;
+margin:auto;
+display:block;
+}
+
+table th, table td{
+text-align:center;
+vertical-align:middle !important;
+}
+
+table td:nth-child(1),
+table td:nth-child(2){
+text-align:left;
+}
+
+@media(max-width:576px){
+table{font-size:0.85rem}
+}
+</style>
 </head>
 
 <body>
 
-<!-- Navbar -->
 <nav class="navbar navbar-dark bg-dark">
-  <span class="navbar-brand mb-0 h1">Job Application Tracker</span>
+<span class="navbar-brand">Job Application Tracker</span>
 </nav>
 
 <div class="container">
 
-  <!-- Add Job Form -->
-  <div class="card">
-    <div class="card-header bg-primary text-white">
-      Add Job Application
-    </div>
-    <div class="card-body">
-      <form id="jobForm">
-        <div class="form-row">
-          <div class="form-group col-md-4">
-            <label>Company Name</label>
-            <input type="text" id="company" class="form-control" required>
-          </div>
-          <div class="form-group col-md-4">
-            <label>Job Role</label>
-            <input type="text" id="role" class="form-control" required>
-          </div>
-          <div class="form-group col-md-4">
-            <label>Application Date</label>
-            <input type="date" id="date" class="form-control" required>
-          </div>
-        </div>
+<!-- Progress -->
+<div class="mt-4 p-3 bg-light rounded shadow-sm text-center">
+<h5>Your Job Search Progress</h5>
+<canvas id="progressCanvas" width="300" height="300"></canvas>
+<p id="progressText"></p>
+</div>
 
-        <div class="form-group">
-          <label>Status</label>
-          <select id="status" class="form-control" required>
-            <option value="">Select status</option>
-            <option>Applied</option>
-            <option>Interview</option>
-            <option>Rejected</option>
-            <option>Offer</option>
-          </select>
-        </div>
+<!-- Dashboard -->
+<div class="row text-center mt-3">
 
-        <button type="submit" class="btn btn-success">
-          Add Application
-        </button>
-      </form>
-    </div>
-  </div>
+<div class="col-md-3">
+<div class="card">
+<div class="card-body">
+<h6>Total</h6>
+<h3 id="totalCount">0</h3>
+</div>
+</div>
+</div>
 
-  <!-- Job List -->
-  <div class="card">
-    <div class="card-header bg-secondary text-white">
-      Job Applications
-    </div>
-    <div class="card-body">
-      <table class="table table-bordered table-striped">
-        <thead class="thead-dark">
-          <tr>
-            <th>Company</th>
-            <th>Role</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="jobTableBody">
-          <!-- Jobs appear here -->
-        </tbody>
-      </table>
-    </div>
-  </div>
+<div class="col-md-3">
+<div class="card">
+<div class="card-body">
+<h6>Applied</h6>
+<h3 id="appliedCount">0</h3>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card">
+<div class="card-body">
+<h6>Interview</h6>
+<h3 id="interviewCount">0</h3>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card">
+<div class="card-body">
+<h6>Offer</h6>
+<h3 id="offerCount">0</h3>
+</div>
+</div>
+</div>
 
 </div>
 
-<!-- JavaScript -->
+<!-- Form -->
+<div class="card">
+<div class="card-header bg-primary text-white">
+Add Job Application
+</div>
+
+<div class="card-body">
+
+<form id="jobForm">
+
+<div class="form-row">
+
+<div class="form-group col-md-4">
+<label>Company Name</label>
+<input type="text" id="company" class="form-control" placeholder="Google" required>
+</div>
+
+<div class="form-group col-md-4">
+<label>Job Role</label>
+<input type="text" id="role" class="form-control" placeholder="Frontend Developer" required>
+</div>
+
+<div class="form-group col-md-4">
+<label>Application Date</label>
+<input type="date" id="date" class="form-control" required>
+</div>
+
+<div class="form-group col-md-4">
+<label>Status</label>
+<select id="status" class="form-control">
+<option>Applied</option>
+<option>Interview</option>
+<option>Rejected</option>
+<option>Offer</option>
+</select>
+</div>
+
+<div class="form-group col-md-4">
+<label>Follow-up Date</label>
+<input type="date" id="followUp" class="form-control">
+</div>
+
+</div>
+
+<button class="btn btn-success">Add Application</button>
+
+</form>
+
+</div>
+</div>
+
+<!-- Motivation -->
+<div class="card mt-4">
+<div class="card-body text-center">
+<h5 id="motivationText" class="text-primary">
+Keep going, your next opportunity is closer than you think 💪
+</h5>
+</div>
+</div>
+
+<!-- Table -->
+<div class="card">
+<div class="card-header bg-secondary text-white">
+Job Applications
+</div>
+
+<div class="card-body">
+
+<table class="table table-bordered table-striped">
+
+<thead class="thead-dark">
+<tr>
+<th>Company</th>
+<th>Role</th>
+<th>Date</th>
+<th>Status</th>
+<th>Action</th>
+<th>Follow-up</th>
+</tr>
+</thead>
+
+<tbody id="jobTableBody"></tbody>
+
+</table>
+
+</div>
+</div>
+
+</div>
+
 <script>
-  let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
 
-  const jobForm = document.getElementById("jobForm");
-  const jobTableBody = document.getElementById("jobTableBody");
+let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
 
-  jobForm.addEventListener("submit", function (e) {
-    e.preventDefault();
+const jobForm = document.getElementById("jobForm");
+const jobTableBody = document.getElementById("jobTableBody");
 
-    const company = document.getElementById("company").value;
-    const role = document.getElementById("role").value;
-    const date = document.getElementById("date").value;
-    const status = document.getElementById("status").value;
+jobForm.addEventListener("submit",function(e){
 
-    const job = { company, role, date, status };
+e.preventDefault();
 
-    jobs.push(job);
-    localStorage.setItem("jobs", JSON.stringify(jobs));
+const job={
+id:Date.now(),
+company:company.value,
+role:role.value,
+date:date.value,
+status:status.value,
+followUp:followUp.value
+};
 
-    jobForm.reset();
-    displayJobs();
-  });
+jobs.push(job);
+localStorage.setItem("jobs",JSON.stringify(jobs));
 
-  function displayJobs() {
-    jobTableBody.innerHTML = "";
+jobForm.reset();
+render();
 
-    jobs.forEach((job, index) => {
-      let badgeClass = "secondary";
-      if (job.status === "Applied") badgeClass = "primary";
-      if (job.status === "Interview") badgeClass = "warning";
-      if (job.status === "Rejected") badgeClass = "danger";
-      if (job.status === "Offer") badgeClass = "success";
+});
 
-      jobTableBody.innerHTML += `
-        <tr>
-          <td>${job.company}</td>
-          <td>${job.role}</td>
-          <td>${job.date}</td>
-          <td>
-            <span class="badge badge-${badgeClass}">
-              ${job.status}
-            </span>
-          </td>
-          <td>
-            <button class="btn btn-sm btn-danger" onclick="deleteJob(${index})">
-              Delete
-            </button>
-          </td>
-        </tr>
-      `;
-    });
+function displayJobs(){
+
+jobTableBody.innerHTML="";
+
+jobs.forEach(job=>{
+
+let badge="secondary";
+
+if(job.status==="Applied") badge="primary";
+if(job.status==="Interview") badge="warning";
+if(job.status==="Rejected") badge="danger";
+if(job.status==="Offer") badge="success";
+
+jobTableBody.innerHTML+=`
+
+<tr>
+<td>${job.company}</td>
+<td>${job.role}</td>
+<td>${job.date}</td>
+<td><span class="badge badge-${badge}">${job.status}</span></td>
+
+<td>
+<button class="btn btn-sm btn-info" onclick="editJob(${job.id})">Edit</button>
+<button class="btn btn-sm btn-danger" onclick="deleteJob(${job.id})">Delete</button>
+</td>
+
+<td>${job.followUp || "-"}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+function updateDashboard(){
+
+totalCount.innerText=jobs.length;
+
+appliedCount.innerText=jobs.filter(j=>j.status==="Applied").length;
+interviewCount.innerText=jobs.filter(j=>j.status==="Interview").length;
+offerCount.innerText=jobs.filter(j=>j.status==="Offer").length;
+
+}
+
+function drawProgressChart(){
+
+const canvas=document.getElementById("progressCanvas");
+const ctx=canvas.getContext("2d");
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+const total=jobs.length;
+const interview=jobs.filter(j=>j.status==="Interview").length;
+const offer=jobs.filter(j=>j.status==="Offer").length;
+
+const progress=total===0?0:(interview+offer)/total;
+
+const centerX=150;
+const centerY=150;
+const radius=90;
+
+ctx.beginPath();
+ctx.arc(centerX,centerY,radius,0,2*Math.PI);
+ctx.strokeStyle="#e0e0e0";
+ctx.lineWidth=12;
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(centerX,centerY,radius,-Math.PI/2,-Math.PI/2+progress*2*Math.PI);
+
+ctx.strokeStyle="#007bff";
+ctx.lineWidth=12;
+ctx.stroke();
+
+ctx.font="18px Arial";
+ctx.textAlign="center";
+ctx.fillText(Math.round(progress*100)+"%",centerX,centerY);
+
+document.getElementById("progressText").innerText=
+(interview+offer)+" of "+total+" progressed";
+
+}
+
+function deleteJob(id){
+
+if(!confirm("Delete this job?")) return;
+
+jobs=jobs.filter(j=>j.id!==id);
+
+localStorage.setItem("jobs",JSON.stringify(jobs));
+
+render();
+
+}
+
+function editJob(id) {
+
+  const job = jobs.find(j => j.id === id);
+  if (!job) return;
+
+  const newStatus = prompt(
+    "Choose Status:\n1. Applied\n2. Interview\n3. Rejected\n4. Offer"
+  );
+
+  const statusMap = {
+    1: "Applied",
+    2: "Interview",
+    3: "Rejected",
+    4: "Offer"
+  };
+
+  if (!statusMap[newStatus]) {
+    alert("Please choose only 1, 2, 3, or 4");
+    return;
   }
 
-  function deleteJob(index) {
-    if (confirm("Are you sure you want to delete this job?")) {
-      jobs.splice(index, 1);
-      localStorage.setItem("jobs", JSON.stringify(jobs));
-      displayJobs();
-    }
-  }
+  job.status = statusMap[newStatus];
 
-  displayJobs();
+  localStorage.setItem("jobs", JSON.stringify(jobs));
+
+  render();
+}
+
+function showMotivation(){
+
+const quotes=[
+"Every application increases your odds 💪",
+"Consistency beats luck 🚀",
+"Your next interview is coming 🎯",
+"One offer can change everything 🔥"
+];
+
+motivationText.innerText=
+quotes[Math.floor(Math.random()*quotes.length)];
+
+}
+
+function render(){
+
+displayJobs();
+updateDashboard();
+drawProgressChart();
+showMotivation();
+
+}
+
+render();
+
 </script>
 
 </body>
